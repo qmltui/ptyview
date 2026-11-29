@@ -1,0 +1,66 @@
+@PACKAGE_INIT@
+
+# Capture prefix paths before any find_dependency() call below: PACKAGE_PREFIX_DIR
+# is a plain variable overwritten by nested package config files.
+set(QmlTuiPtyView_QML_IMPORT_PATH "@PACKAGE_QMLTUI_INSTALL_QMLDIR@")
+set(QmlTuiPtyView_DOC_DIR "@PACKAGE_QMLTUI_PTYVIEW_INSTALL_DOCDIR@")
+set(QmlTuiPtyView_LICENSE_FILES)
+foreach(_qmltui_ptyview_license_file
+        "${QmlTuiPtyView_DOC_DIR}/LICENSE.md"
+        "${QmlTuiPtyView_DOC_DIR}/THIRD-PARTY.md"
+        "${QmlTuiPtyView_DOC_DIR}/BSD-3-Clause.txt"
+        "${QmlTuiPtyView_DOC_DIR}/MIT.txt")
+    if(EXISTS "${_qmltui_ptyview_license_file}")
+        list(APPEND QmlTuiPtyView_LICENSE_FILES "${_qmltui_ptyview_license_file}")
+    endif()
+endforeach()
+unset(_qmltui_ptyview_license_file)
+
+set(_qmltui_ptyview_import_paths $CACHE{QML_IMPORT_PATH} ${QML_IMPORT_PATH})
+list(REMOVE_DUPLICATES _qmltui_ptyview_import_paths)
+if(NOT "${QmlTuiPtyView_QML_IMPORT_PATH}" IN_LIST _qmltui_ptyview_import_paths)
+    list(APPEND _qmltui_ptyview_import_paths "${QmlTuiPtyView_QML_IMPORT_PATH}")
+    set(QML_IMPORT_PATH "${_qmltui_ptyview_import_paths}" CACHE STRING
+        "QML import paths for Qt Creator and QML tooling" FORCE)
+endif()
+unset(_qmltui_ptyview_import_paths)
+if(NOT "${QmlTuiPtyView_QML_IMPORT_PATH}" IN_LIST QT_QML_IMPORT_PATH)
+    list(APPEND QT_QML_IMPORT_PATH "${QmlTuiPtyView_QML_IMPORT_PATH}")
+endif()
+
+include(CMakeFindDependencyMacro)
+find_dependency(Qt6 6.8 COMPONENTS Core Qml)
+find_dependency(QmlTui 0.6 COMPONENTS Core)
+
+set(_qmltui_ptyview_pkg_quiet)
+if(QmlTuiPtyView_FIND_QUIETLY)
+    set(_qmltui_ptyview_pkg_quiet QUIET)
+endif()
+
+if("@_ptyview_static_qml_module@" STREQUAL "STATIC" AND @QMLTUI_PTYVIEW_USE_SYSTEM_LIBVTERM@)
+    if(NOT TARGET PkgConfig::libvterm)
+        find_dependency(PkgConfig)
+        pkg_check_modules(libvterm ${_qmltui_ptyview_pkg_quiet} IMPORTED_TARGET GLOBAL vterm>=0.3)
+        if(NOT TARGET PkgConfig::libvterm)
+            set(QmlTuiPtyView_FOUND FALSE)
+            set(QmlTuiPtyView_NOT_FOUND_MESSAGE "Could not find required pkg-config module 'vterm>=0.3' for static QmlTui::PtyView.")
+            unset(_qmltui_ptyview_pkg_quiet)
+            return()
+        endif()
+    endif()
+endif()
+unset(_qmltui_ptyview_pkg_quiet)
+
+if(NOT TARGET QmlTui::PtyView)
+    include("${CMAKE_CURRENT_LIST_DIR}/QmlTuiPtyViewTargets.cmake")
+endif()
+
+# Unnamespaced aliases referenced by installed qmldir files and qt_add_qml_module.
+if(TARGET QmlTui::PtyView AND NOT TARGET QmlTuiPtyView)
+    add_library(QmlTuiPtyView ALIAS QmlTui::PtyView)
+endif()
+if(TARGET QmlTui::PtyViewPlugin AND NOT TARGET QmlTuiPtyViewplugin)
+    add_library(QmlTuiPtyViewplugin ALIAS QmlTui::PtyViewPlugin)
+endif()
+
+check_required_components(QmlTuiPtyView)

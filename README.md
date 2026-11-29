@@ -74,13 +74,16 @@ ctest --test-dir build -LE Demo --output-on-failure
 ./build/examples/hello_ptyview/ptyview_hello
 ```
 
-To build against an installed `QmlTui` prefix:
+To build against an installed `QmlTui` prefix and optionally install `QmlTui.PtyView` (`QmlTuiPtyViewConfig.cmake`):
 
 ```sh
 cmake -S . -B build -DQMLTUI_USE_INSTALLED=ON -DCMAKE_PREFIX_PATH=/path/to/qmltui-prefix
 cmake --build build
 ctest --test-dir build -LE Demo --output-on-failure
+cmake --install build --prefix /path/to/qmltui-prefix
 ```
+
+Downstream CMake projects can then consume the installed package with `find_package(QmlTuiPtyView 0.6 REQUIRED)` and link `QmlTui::PtyView`.
 
 ## Documentation & Security
 

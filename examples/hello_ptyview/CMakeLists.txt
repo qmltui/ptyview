@@ -48,6 +48,17 @@ target_link_libraries(ptyview_hello PRIVATE
     ${_ex_controls}
     QmlTui::PtyView
 )
+if(TARGET QmlTuiPtyViewplugin)
+    add_dependencies(ptyview_hello QmlTuiPtyViewplugin)
+endif()
+
+if(QMLTUI_PTYVIEW_INSTALL AND NOT EMSCRIPTEN)
+    _qmltui_ptyview_set_install_rpath(ptyview_hello "${CMAKE_INSTALL_BINDIR}")
+    install(TARGETS ptyview_hello
+        RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}"
+        COMPONENT examples
+    )
+endif()
 
 if(QMLTUI_PTYVIEW_BUILD_TESTS AND _ex_runner)
     target_link_libraries(ptyview_hello PRIVATE ${_ex_runner})
