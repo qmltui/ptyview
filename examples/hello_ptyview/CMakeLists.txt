@@ -81,5 +81,8 @@ if(QMLTUI_PTYVIEW_BUILD_TESTS AND _ex_runner)
             RECORD hello_ptyview.cast
             LABELS Demo
         )
+        set_tests_properties(ptyview_hello_demo PROPERTIES
+            WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"
+        )
     endif()
 endif()

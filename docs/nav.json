@@ -1,0 +1,9 @@
+{
+  "title": "QmlTui.PtyView",
+  "collapsed": true,
+  "items": [
+    { "text": "Overview", "link": "/" },
+    { "text": "Usage Guide", "link": "/guide" },
+    { "text": "API Reference", "link": "/reference" }
+  ]
+}
